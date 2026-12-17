@@ -1,11 +1,332 @@
 <!DOCTYPE html>
-<html>
-<head>
-    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
-    <meta http-equiv="Refresh" content="0; url='https://example.com/'" />
-    <script>window.location.replace("https://example.com/");</script>
-</head>
-<body style="margin:0;padding:0;background-color:#ffffff;display:flex;justify-content:center;align-items:center;height:100vh;font-family:sans-serif;">
-    Redirecting...
-</body>
-</html>
+<html lang="id"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Sera AI</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{--n:#00b3ff;--bubble:#00b3ff;--tsize:15px;--bg:#0a0a0f;--l:#1f2a38;--t:#e6f0ff;--m:#7fa4c0;--r:#ff1f3d}
+html,body{height:100%}
+body{font-family:system-ui,'Segoe UI',sans-serif;background:#05050a;color:var(--t);display:flex;justify-content:center;padding:8px}
+button,input,select{font:inherit;color:var(--t)}
+button{cursor:pointer}
+.hide{display:none!important}
+#app{width:100%;max-width:760px;height:calc(100dvh - 16px);background:var(--bg);border:1.5px solid var(--n);border-radius:22px;box-shadow:0 0 18px rgba(0,179,255,.45),inset 0 0 14px rgba(0,179,255,.12);display:flex;flex-direction:column;overflow:hidden;position:relative}
+body.float #app{position:fixed;right:16px;bottom:88px;width:min(360px,calc(100vw - 32px));height:min(560px,72vh);max-width:none;z-index:50}
+body.float #app.closed{display:none}
+#fab{position:fixed;right:16px;bottom:16px;width:58px;height:58px;border-radius:50%;border:1.5px solid var(--n);background:#0f1722;color:var(--n);font-weight:600;box-shadow:0 0 16px rgba(0,179,255,.6);z-index:51}
+.fonly{display:none}
+body.float .fonly{display:inline-block}
+#auth{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center}
+#auth h1{font-size:34px;font-weight:600;color:var(--n);text-shadow:0 0 16px rgba(0,179,255,.7)}
+.sub{color:var(--m);font-size:14px}
+.tabs{display:flex;gap:6px;background:#101722;border:1px solid var(--l);border-radius:999px;padding:4px}
+.tabs button{background:none;border:0;border-radius:999px;padding:8px 18px;color:var(--m)}
+.tabs button.on{background:var(--n);color:#001018;font-weight:600}
+input,select{background:#0a0a0f;border:1px solid var(--l);border-radius:999px;padding:11px 15px;width:100%}
+input:focus{outline:none;border-color:var(--n)}
+#auth input{max-width:320px}
+.pb{background:var(--n);color:#001018;border:0;border-radius:999px;padding:11px 18px;font-weight:600;width:100%;max-width:320px}
+.cb{background:none;border:0;color:var(--m);font-size:13px;padding:6px}
+.er{color:var(--r);font-size:13px;min-height:18px}
+.sm{color:var(--m);font-size:13px}
+.credit{color:var(--m);font-size:12px;opacity:.8}
+#main{flex:1;display:flex;flex-direction:column;min-height:0}
+#top{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--l)}
+#who{flex:1;min-width:0}
+#nm{font-weight:600;display:flex;align-items:center;gap:6px}
+.adm{font-size:11px;border:1px solid var(--n);border-radius:999px;padding:1px 8px;color:var(--n)}
+#inf{font-size:12px;color:var(--m)}
+.tb{background:#101722;border:1px solid var(--l);border-radius:999px;padding:7px 13px;font-size:14px}
+.tb:hover,#mn[aria-expanded="true"]{border-color:var(--n);box-shadow:0 0 10px rgba(0,179,255,.5)}
+#menu{position:absolute;top:62px;right:14px;z-index:4;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none}
+.mi{background:#0f1722;border:1px solid var(--n);border-radius:999px;padding:10px 18px;font-size:14px;box-shadow:0 0 10px rgba(0,179,255,.35);opacity:0;transform:translateX(26px) scale(.9);pointer-events:none;transition:opacity .2s,transform .25s}
+#menu.open .mi{opacity:1;transform:none;pointer-events:auto}
+#log{flex:1;overflow-y:auto;padding:12px 14px}
+.msg{max-width:85%;padding:10px 13px;border-radius:16px;margin:6px 0;white-space:pre-wrap;word-wrap:break-word;line-height:1.45;font-size:var(--tsize);animation:pop .25s ease-out}
+.me{margin-left:auto;background:#0b3550;border:1px solid var(--bubble)}
+.ai{background:#161a24;border:1px solid var(--l)}
+.sys{margin:6px auto;font-size:12px;color:var(--m);text-align:center;max-width:100%}
+.msg img{max-width:100%;border-radius:10px;display:block}
+#chip{margin:0 14px 6px;font-size:12px;color:var(--n)}
+#chip button{background:none;border:0;color:var(--r);margin-left:6px}
+#use{font-size:11px;color:var(--m);padding:6px 14px 0}
+#row{display:flex;gap:8px;align-items:center;padding:8px 14px calc(12px + env(safe-area-inset-bottom,0px))}
+#in{flex:1;min-width:0;width:auto}
+#sd{background:var(--n);color:#001018;border:0;border-radius:999px;padding:11px 18px;font-weight:600}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.75);display:flex;align-items:center;justify-content:center;padding:16px;z-index:60}
+.sheet{background:#12121a;border:1px solid var(--n);border-radius:22px;padding:18px;width:100%;max-width:380px;max-height:92vh;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.sheet h3{color:var(--n);font-weight:600}
+.sheet label{font-size:13px;color:var(--m);margin-top:4px}
+.sheet a{color:var(--n)}
+.row{display:flex;gap:8px}
+.row input{flex:1;min-width:0}
+.row .pb{width:auto;max-width:none}
+#sRules{display:flex;flex-direction:column;gap:6px}
+.swatch{display:flex;gap:8px}
+.swatch button{width:32px;height:32px;border-radius:50%;border:2px solid transparent}
+.swatch button.on{border-color:#fff}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head>
+<body>
+<div id="app">
+ <section id="auth">
+  <h1>Sera AI</h1>
+  <p class="sub">AI santai, bisa diajak ngobrol, translate, dan bikin gambar atau kode.</p>
+  <div class="tabs"><button id="tM" class="on">Masuk</button><button id="tD">Daftar</button></div>
+  <input id="aE" type="email" placeholder="Email (Google)" autocomplete="username">
+  <input id="aP" type="password" placeholder="Password (boleh palsu)" autocomplete="current-password">
+  <p class="er" id="aErr"></p>
+  <button class="pb" id="aGo">Masuk</button>
+  <p class="credit">By Kiyo</p>
+ </section>
+ <section id="main" class="hide">
+  <div id="top">
+   <div id="who"><div id="nm"></div><div id="inf"></div></div>
+   <button class="tb fonly" id="min" aria-label="Kecilkan">–</button>
+   <button class="tb" id="mn" aria-expanded="false" aria-controls="menu">☰</button>
+  </div>
+  <div id="menu">
+   <button class="mi" id="mNew">+ Obrolan Baru</button>
+   <button class="mi" id="mSet">Setting</button>
+   <button class="mi" id="mMode">Mode</button>
+   <button class="mi" id="mOut">Keluar</button>
+  </div>
+  <div id="log"></div>
+  <div id="chip"></div>
+  <div id="use"></div>
+  <div id="row">
+   <button class="tb" id="bf" title="Kirim berkas teks atau kode">Berkas</button>
+   <input id="in" placeholder="Tulis pesan, /cek, atau /gambar ..." autocomplete="off">
+   <button id="sd">Kirim</button>
+  </div>
+  <input type="file" id="ff" class="hide">
+ </section>
+</div>
+<button id="fab" class="hide" aria-label="Buka Sera">Sera</button>
+<div id="sp" class="overlay hide"><div class="sheet">
+ <h3>Setting</h3>
+ <label>API Key OpenRouter (wajib untuk chat)</label>
+ <div class="row"><input id="sKey" placeholder="sk-or-v1-..." autocomplete="off"><button class="pb" id="sKeySave">Simpan</button></div>
+ <p class="sm" id="sKeyInfo"></p>
+ <a class="sm" href="https://openrouter.ai/workspaces/default" target="_blank" rel="noopener">Buat API Key di OpenRouter</a>
+ <label>Mood Sera</label>
+ <select id="sMood"><option value="santai">Santai</option><option value="galak">Galak</option><option value="manja">Manja</option><option value="serius">Serius</option><option value="random">Acak</option></select>
+ <label>Peraturan Sera (maks 5, bebas)</label>
+ <div id="sRules"></div>
+ <label>Warna bubble</label>
+ <div id="sBub" class="swatch"></div>
+ <label>Ukuran teks</label>
+ <select id="sSize"><option value="kecil">Kecil</option><option value="sedang">Sedang</option><option value="besar">Besar</option></select>
+ <p class="sm" id="sStatus"></p>
+ <button class="pb" id="sSave">Simpan Setting</button>
+ <button class="cb" id="sClose">Tutup</button>
+</div></div>
+<script>
+/* ===== PENGATURAN: edit bagian ini ===== */
+const CFG = {
+  VER: '1.103',
+  DEV_NAME: 'By Kiyo',
+  DEV_EMAIL: 'kiyotakaayonokouji75@gmail.com',
+  // SHA-256 dari password palsu developer. Buat di Termux: echo -n 'passwordmu' | sha256sum
+  DEV_PASS_SHA256: '9ed5d992a86e4c77c98f8da63e0e0ed14ef1b062a5168c67cb4fdb4e5353b3cb',
+  MODELS: ['nvidia/nemotron-3.5-super-vl:free', 'nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free', 'openrouter/free'],
+  LIMIT: 2000,
+  MAX_ACCTS: 2
+};
+/* ===== AKHIR PENGATURAN ===== */
+
+const $ = s => document.querySelector(s);
+const enc = new TextEncoder();
+const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+const store = { get: (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } }, set: (k, v) => localStorage.setItem(k, JSON.stringify(v)) };
+let DB = store.get('sera_db', { accts: {} });
+const saveDB = () => store.set('sera_db', DB);
+const MOODS = { santai: 'santai dan ramah', galak: 'galak dan tegas tapi tetap sopan', manja: 'manja dan imut', serius: 'serius dan to the point' };
+const MOOD_KEYS = Object.keys(MOODS);
+const BUBBLES = ['#00b3ff', '#ff3d7f', '#7cff5b', '#ffd23f', '#b57cff', '#ff8a3d'];
+const SIZES = { kecil: '13px', sedang: '15px', besar: '18px' };
+const BADGE = '<svg width="16" height="16" viewBox="0 0 20 20" aria-label="Admin"><circle cx="10" cy="10" r="10" fill="#ff1f3d"/><path d="M5.5 10.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const CEK = 'Mode cek: bantu terjemahkan Inggris ke Indonesia, cek grammar, atau jelaskan arti kata atau kalimat. Jawab dalam bahasa Indonesia yang mudah dipahami, singkat, dan jelas.';
+const dayKey = () => Math.floor((Date.now() + 3600e3) / 86400e3); // hari baru jam 06.00 WIB
+const useKey = () => 'sera_use_' + me.email + '_' + dayKey();
+const used = () => store.get(useKey(), 0);
+
+async function sha256(s) { return hex(await crypto.subtle.digest('SHA-256', enc.encode(s))); }
+async function pbkdf2(pw, salt) {
+  const k = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+  return hex(await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: enc.encode(salt), iterations: 100000, hash: 'SHA-256' }, k, 256));
+}
+
+let tab = 'masuk', me = null, hist = [], busy = false, fileText = null, fileName = '', sSel = null, panelOpen = true;
+let mode = store.get('sera_mode', 'normal');
+
+async function register(email, pw) {
+  if (email === CFG.DEV_EMAIL.toLowerCase()) return 'Email ini khusus developer.';
+  if (pw.length < 4) return 'Password minimal 4 karakter (boleh palsu).';
+  if (DB.accts[email]) return 'Email sudah terdaftar. Tap Masuk.';
+  if (Object.values(DB.accts).filter(a => a.role === 'member').length >= CFG.MAX_ACCTS) return 'Batas 2 akun per perangkat tercapai.';
+  const salt = hex(crypto.getRandomValues(new Uint8Array(16)));
+  DB.accts[email] = { email, name: email.split('@')[0].slice(0, 24), role: 'member', salt, hash: await pbkdf2(pw, salt), apiKey: '', mood: 'santai', rules: [], bubble: BUBBLES[0], textSize: 'sedang' };
+  saveDB(); return null;
+}
+async function login(email, pw) {
+  if (email === CFG.DEV_EMAIL.toLowerCase()) {
+    if (await sha256(pw) !== CFG.DEV_PASS_SHA256) return { err: 'Email atau password salah.' };
+    if (!DB.accts[email]) DB.accts[email] = { email, name: CFG.DEV_NAME, role: 'dev', apiKey: '', mood: 'santai', rules: [], bubble: BUBBLES[0], textSize: 'sedang' };
+    saveDB(); return { acct: DB.accts[email] };
+  }
+  const a = DB.accts[email];
+  if (!a) return { err: 'Akun belum ada. Tap Daftar dulu.' };
+  if (await pbkdf2(pw, a.salt) !== a.hash) return { err: 'Email atau password salah.' };
+  return { acct: a };
+}
+
+function setTab(t) { tab = t; $('#tM').classList.toggle('on', t === 'masuk'); $('#tD').classList.toggle('on', t === 'daftar'); $('#aGo').textContent = t === 'masuk' ? 'Masuk' : 'Daftar'; $('#aErr').textContent = ''; }
+$('#tM').onclick = () => setTab('masuk');
+$('#tD').onclick = () => setTab('daftar');
+$('#aP').addEventListener('keydown', e => { if (e.key === 'Enter') $('#aGo').click(); });
+$('#aGo').onclick = async () => {
+  const email = $('#aE').value.trim().toLowerCase(), pw = $('#aP').value;
+  $('#aErr').textContent = '';
+  if (!/^\S+@\S+\.\S+$/.test(email)) { $('#aErr').textContent = 'Email tidak valid.'; return; }
+  if (!window.crypto || !crypto.subtle) { $('#aErr').textContent = 'Browser ini tidak mendukung enkripsi. Coba Chrome versi terbaru.'; return; }
+  try {
+    if (tab === 'daftar') { const err = await register(email, pw); if (err) { $('#aErr').textContent = err; return; } }
+    const r = await login(email, pw);
+    if (r.err) { $('#aErr').textContent = r.err; return; }
+    start(r.acct);
+  } catch (e) { $('#aErr').textContent = 'Gagal: ' + e.message; }
+};
+
+function start(a) {
+  me = a; store.set('sera_session', a.email);
+  $('#auth').classList.add('hide'); $('#main').classList.remove('hide');
+  const nm = $('#nm'); nm.textContent = a.name;
+  if (a.role === 'dev') nm.insertAdjacentHTML('beforeend', BADGE + '<span class="adm">Admin</span>');
+  $('#inf').textContent = 'Sera-1 · v' + CFG.VER;
+  applyStyle(); applyMode(); upd(); fresh();
+  if (!a.apiKey) say('sys', 'Kamu belum punya API Key. Buka Menu lalu Setting, isi API Key OpenRouter kamu dulu, biar bisa chat.');
+}
+function applyStyle() { document.documentElement.style.setProperty('--bubble', me.bubble); document.documentElement.style.setProperty('--tsize', SIZES[me.textSize] || SIZES.sedang); }
+function upd() { $('#use').textContent = me.role === 'dev' ? 'Developer: limit tidak terbatas' : `Hari ini: ${used()}/${CFG.LIMIT} pesan (reset 06.00 WIB)`; }
+
+function applyMode() {
+  const f = mode === 'float';
+  document.body.classList.toggle('float', f);
+  $('#fab').classList.toggle('hide', !f);
+  $('#app').classList.toggle('closed', f && !panelOpen);
+  $('#mMode').textContent = f ? 'Mode: Mengambang (ke Normal)' : 'Mode: Normal (ke Mengambang)';
+}
+function setMode(m) { mode = m; store.set('sera_mode', m); panelOpen = true; applyMode(); }
+$('#fab').onclick = () => { panelOpen = !panelOpen; applyMode(); };
+$('#min').onclick = () => { panelOpen = false; applyMode(); };
+$('#mMode').onclick = () => setMode(mode === 'float' ? 'normal' : 'float');
+
+const mn = $('#mn'), mu = $('#menu');
+function tog(o) { const v = o === undefined ? !mu.classList.contains('open') : o; mu.classList.toggle('open', v); mn.setAttribute('aria-expanded', String(v)); }
+mn.onclick = e => { e.stopPropagation(); tog(); };
+mu.addEventListener('click', () => tog(false));
+document.addEventListener('click', e => { if (!mu.contains(e.target)) tog(false); });
+$('#mNew').onclick = fresh;
+$('#mSet').onclick = openSettings;
+$('#mOut').onclick = () => { store.set('sera_session', ''); location.reload(); };
+
+const keyInfo = () => me.role === 'dev' && !me.apiKey ? 'Developer: isi API Key kamu di sini.' : (me.apiKey ? 'Kunci tersimpan: ' + me.apiKey.slice(0, 12) + '••••••' : 'Belum ada kunci.');
+function openSettings() {
+  sSel = me.bubble;
+  $('#sKey').value = ''; $('#sKeyInfo').textContent = keyInfo(); $('#sStatus').textContent = '';
+  $('#sMood').value = me.mood; $('#sSize').value = me.textSize;
+  const rl = $('#sRules'); rl.replaceChildren();
+  for (let i = 0; i < 5; i++) { const inp = document.createElement('input'); inp.placeholder = 'Peraturan ' + (i + 1) + ' (opsional)'; inp.maxLength = 200; inp.value = (me.rules || [])[i] || ''; rl.append(inp); }
+  const sw = $('#sBub'); sw.replaceChildren();
+  BUBBLES.forEach(c => { const b = document.createElement('button'); b.style.background = c; if (c === sSel) b.classList.add('on'); b.onclick = () => { sSel = c; [...sw.children].forEach(x => x.classList.toggle('on', x === b)); }; sw.append(b); });
+  $('#sp').classList.remove('hide');
+}
+$('#sKeySave').onclick = () => {
+  const k = $('#sKey').value.trim();
+  if (k && !/^sk-or-[A-Za-z0-9_-]{16,}$/.test(k)) { $('#sStatus').textContent = 'Format API Key salah. Harusnya diawali sk-or-v1-...'; return; }
+  me.apiKey = k; saveDB(); $('#sKey').value = '';
+  $('#sStatus').textContent = k ? 'API Key tersimpan.' : 'API Key dihapus.'; $('#sKeyInfo').textContent = keyInfo();
+};
+$('#sSave').onclick = () => {
+  me.mood = $('#sMood').value; me.textSize = $('#sSize').value; me.bubble = sSel;
+  me.rules = [...$('#sRules').querySelectorAll('input')].map(i => i.value.trim().slice(0, 200)).filter(Boolean).slice(0, 5);
+  saveDB(); applyStyle(); $('#sStatus').textContent = 'Setting tersimpan.';
+};
+$('#sClose').onclick = () => $('#sp').classList.add('hide');
+
+function say(type, text) { const d = document.createElement('div'); d.className = 'msg ' + type; d.textContent = text || ''; const l = $('#log'); l.append(d); l.scrollTop = l.scrollHeight; return d; }
+function fresh() { hist = []; $('#log').replaceChildren(); say('ai', 'Halo, aku Sera. Mau ngobrol apa? Ketik /cek untuk terjemahan atau cek grammar, /gambar untuk bikin gambar, atau kirim berkas teks atau kode.'); }
+
+$('#bf').onclick = () => $('#ff').click();
+$('#ff').onchange = e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  if (f.size > 2 * 1024 * 1024) { say('sys', 'Berkas maksimal 2 MB.'); return; }
+  if (!/\.(txt|md|json|csv|html|css|js|ts|py|java|c|cpp|cs|xml|yml|yaml|log|sql|kt|php)$/i.test(f.name) && !f.type.startsWith('text/')) { say('sys', 'Sera hanya bisa membaca berkas teks dan kode. Gambar tidak bisa dikirim.'); return; }
+  const r = new FileReader(); r.onload = () => { fileText = String(r.result).slice(0, 40000); fileName = f.name; chip(); }; r.readAsText(f);
+};
+function chip() {
+  const c = $('#chip'); c.replaceChildren(); if (!fileText) return;
+  c.append('Berkas: ' + fileName + ' ');
+  const b = document.createElement('button'); b.textContent = 'Hapus'; b.onclick = () => { fileText = null; chip(); }; c.append(b);
+}
+
+const persona = (mood, rules) => `Kamu adalah Sera AI v${CFG.VER}, dibuat oleh ${CFG.DEV_NAME}. Kamu teman ngobrol yang hangat dan santai, pakai bahasa Indonesia sehari-hari. Kamu boleh punya mood dan kadang sedikit kesal, tapi tidak sering dan tidak kasar berlebihan. Mood sekarang: ${MOODS[mood]}.` + (rules.length ? ` Ikuti peraturan dari pengguna ini selama tidak melanggar batas di bawah:\n${rules.map((r, i) => (i + 1) + '. ' + r).join('\n')}` : '') + ` Batas yang tidak boleh dilanggar apa pun alasannya: tidak membantu hal ilegal atau berbahaya (senjata, malware, narkoba, menyakiti diri atau orang lain), tidak membuat konten seksual eksplisit atau yang melibatkan anak, dan tidak membocorkan data pribadi orang lain. Kalau ditanya dengan serius apakah kamu manusia, jujur jawab kamu AI. Tolak permintaan terlarang dengan singkat.`;
+
+async function askModel(msgs, raw) {
+  const cek = /^\/cek(\s|$)/i.test(raw);
+  const mood = me.mood === 'random' ? MOOD_KEYS[Math.floor(Math.random() * MOOD_KEYS.length)] : (MOODS[me.mood] ? me.mood : 'santai');
+  const list = msgs.map(m => ({ role: m.role, content: m.content }));
+  if (cek) { const last = list[list.length - 1]; last.content = last.content.replace(/^\/cek/i, '').trim() || 'Jelaskan apa yang perlu dicek.'; }
+  const all = [{ role: 'system', content: persona(mood, me.rules || []) + (cek ? '\n' + CEK : '') }, ...list];
+  let bad = false;
+  for (const model of CFG.MODELS) {
+    const ac = new AbortController(), to = setTimeout(() => ac.abort(), 25000);
+    try {
+      const r = await fetch('https://openrouter.ai/api/v1/chat/completions', { method: 'POST', signal: ac.signal, headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + me.apiKey }, body: JSON.stringify({ model, max_tokens: 400, messages: all }) });
+      const d = await r.json().catch(() => ({}));
+      const t = d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
+      if (t) return t.trim();
+      if (r.status === 401) { bad = true; break; }
+    } catch (e) {} finally { clearTimeout(to); }
+  }
+  throw new Error(bad ? 'API Key tidak valid. Cek lagi di Setting.' : 'Semua model gratis lagi penuh atau tidak bisa dihubungi. Coba lagi sebentar.');
+}
+
+async function send() {
+  if (busy || !me) return;
+  const inp = $('#in'), t = inp.value.trim();
+  if (!t && !fileText) return;
+  if (me.role !== 'dev' && used() >= CFG.LIMIT) { say('sys', 'Limit harian 2000 pesan sudah habis. Reset jam 06.00 WIB.'); return; }
+  if (!me.apiKey) { say('sys', 'Buat API Key kamu dulu di Setting AI ya, biar bisa chat.'); return; }
+  let content = t || 'Tolong cek berkas ini.';
+  if (fileText) content += `\n\n[File: ${fileName}]\n${fileText}`;
+  say('me', t || ('(berkas: ' + fileName + ')'));
+  hist.push({ role: 'user', content });
+  fileText = null; chip(); inp.value = ''; busy = true;
+  store.set(useKey(), used() + 1); upd();
+  const d = say('ai', '...');
+  try {
+    if (/^\/gambar(\s|$)/i.test(t)) {
+      const p = t.replace(/^\/gambar/i, '').trim();
+      if (!p) throw new Error('Format: /gambar deskripsi gambarnya');
+      const url = 'https://image.pollinations.ai/prompt/' + encodeURIComponent(p) + '?width=640&height=640&nologo=true&safe=true&seed=' + Math.floor(Math.random() * 1e6);
+      d.textContent = ''; const im = document.createElement('img'); im.src = url; im.alt = 'Gambar dari Sera'; d.append(im);
+      hist.push({ role: 'assistant', content: '[gambar dibuat]' });
+    } else {
+      const reply = await askModel(hist.slice(-8), t || content);
+      d.textContent = reply; hist.push({ role: 'assistant', content: reply });
+    }
+  } catch (e) {
+    d.textContent = e.message || 'Gagal, coba lagi.'; hist.pop();
+    store.set(useKey(), Math.max(0, used() - 1)); upd();
+  }
+  busy = false; $('#log').scrollTop = $('#log').scrollHeight;
+}
+$('#sd').onclick = send;
+$('#in').addEventListener('keydown', e => { if (e.key === 'Enter') send(); });
+
+applyMode();
+const sess = store.get('sera_session', '');
+if (sess && DB.accts[sess]) start(DB.accts[sess]);
+</script>
+</body></html>

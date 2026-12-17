@@ -1,6 +1,9 @@
 {
-  "appName": "Web App",
-  "packageName": "com.example.webapp",
-  "orientation": "auto",
-  "permissions": ["internet", "network_state"]
+  "appName": "Sera Ai",
+  "packageName": "com.seraai.app",
+  "orientation": "portrait",
+  "permissions": [
+    "notification",
+    "file_manager"
+  ]
 }
